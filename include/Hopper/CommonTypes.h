@@ -25,6 +25,34 @@ typedef struct {
     size_t  len;
 } AddressRange;
 
+// YES if r1 intersects r2
+static inline BOOL HPAddressRangeIntersects(AddressRange r1, AddressRange r2) {
+    if (r1.from <= r2.from) {
+        // r2 starts inside r1 iff its offset from r1.from is below r1.len
+        return (r2.from - r1.from) < (Address) r1.len;
+    }
+    else {
+        // r1 starts inside r2 iff its offset from r2.from is below r2.len
+        return (r1.from - r2.from) < (Address) r2.len;
+    }
+}
+
+// YES if r1 contains r2 entirely
+static inline BOOL HPAddressRangeContains(AddressRange r1, AddressRange r2) {
+    if (r2.from < r1.from) {
+        return NO;
+    }
+
+    Address offset = r2.from - r1.from;     // offset of r2 inside r1
+
+    if (offset > (Address) r1.len) {
+        return NO;
+    }
+
+    // Remaining room in r1 after offset, compared without computing any end address
+    return (Address) r2.len <= (Address) r1.len - offset;
+}
+
 static inline AddressRange HPAddressRangeMake(Address from, size_t len) { AddressRange r = {from, len}; return r; }
 
 #define BAD_ADDRESS     ((Address)-1)
